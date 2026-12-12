@@ -1,12 +1,14 @@
 # Erasmus+ Mobility 2008–2023: Institution-Level Node and Edge Database
 
-![Code: MIT](https://img.shields.io/badge/code-MIT-blue) ![Data: CC BY 4.0](https://img.shields.io/badge/data-CC%20BY%204.0-green) ![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
+![Code: MIT](https://img.shields.io/badge/code-MIT-blue) ![Data: CC BY 4.0](https://img.shields.io/badge/data-CC%20BY%204.0-green) ![Python 3.12](https://img.shields.io/badge/python-3.12-blue) [![DOI](https://img.shields.io/badge/DOI-10.6084%2Fm9.figshare.35305951-blue)](https://doi.org/10.6084/m9.figshare.35305951)
 
 An institution-level network database of Erasmus mobility in Europe, 2008–2023, and the code that builds it.
 Every mobility is an **edge** between two **nodes** (higher-education institutions, or a place when the institution is unknown). Every node carries geography
 (NUTS3 region, coordinates), institutional attributes (ETER) and regional and country context (Eurostat, World Bank, Hofstede).
 
 It combines Erasmus+ KA1 and KA2 mobilities 2014–2023 with the Erasmus LLP mobilities 2008–2013.
+
+**Data (Figshare):** https://doi.org/10.6084/m9.figshare.35305951
 
 ## Authors (creators)
 
@@ -70,7 +72,7 @@ ArcGIS values are not used as data anywhere in this database.
 | `requirements.txt`, `environment.yml`, `config.example.yaml` | Python environment (Python 3.12, pandas 3, pyarrow) and example configuration |
 | `CITATION.cff` | Citation metadata |
 
-The input files (raw downloads, the previous release files, the legacy files) and the released database are deposited on Figshare. The deposit DOI is added here when it is minted.
+The input files (raw downloads, the previous release files, the legacy files) and the released database are deposited on Figshare: https://doi.org/10.6084/m9.figshare.35305951.
 
 ## Rebuilding the database
 
@@ -89,7 +91,7 @@ The build runs in three notebooks in `notebooks/`, in this order. Each starts wi
    python -m venv .venv && source .venv/bin/activate
    pip install -r requirements.txt
    ```
-2. **Workspace.** Make a new folder and put the input files in it (table below; they are deposited on Figshare). All outputs are written into this folder, next to the inputs.
+2. **Workspace.** Make a new folder and put the input files in it (table below; they are deposited on Figshare, folder `inputs/`). All outputs are written into this folder, next to the inputs.
 3. **Run the notebooks in order**, each top to bottom in **one kernel**.
    In the first code cell set `WORKSPACE` to your folder. The second code cell is the **preflight**: it lists every file the notebook needs and stops if any is missing.
 4. **Check the result.** The notebooks end with reconciliation gates that compare row counts and totals with the released database.
@@ -136,7 +138,7 @@ An optional test sample from an ArcGIS geocoder (`c3a_test_results.pkl`) is used
 
 ## How to cite
 
-Dataset and software (BibTeX; the Figshare DOI is added after deposit):
+Dataset and software (BibTeX):
 
 ```bibtex
 @dataset{kiss_kosztyan_erasmus_2008_2023,
@@ -144,6 +146,7 @@ Dataset and software (BibTeX; the Figshare DOI is added after deposit):
   title     = {Erasmus+ Mobility 2008–2023: Institution-Level Node and Edge Database},
   year      = {2026},
   publisher = {Figshare},
+  doi       = {10.6084/m9.figshare.35305951},
   note      = {Code: https://github.com/yrv5wg/Erasmus-mobility-2008-2023}
 }
 ```
