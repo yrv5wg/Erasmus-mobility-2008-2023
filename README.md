@@ -1,40 +1,101 @@
-# Erasmus+ institution-level node/edge database - replay stack
+# Erasmus+ Mobility 2008–2023: Institution-Level Node and Edge Database
 
-Rebuilds the consolidated node/edge database (KA1 + KA2 2014-2023, Erasmus+ LLP 2008-2013 legacy mobilities, ETER / Eurostat / World Bank / Hofstede node attributes)
-from raw inputs by replaying, **verbatim**, the cells of the three working notebooks that feed the release:
+![Code: MIT](https://img.shields.io/badge/code-MIT-blue) ![Data: CC BY 4.0](https://img.shields.io/badge/data-CC%20BY%204.0-green) ![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
 
-| notebook | content | stages |
+An institution-level network database of Erasmus mobility in Europe, 2008–2023, and the code that builds it.
+Every mobility is an **edge** between two **nodes** (higher-education institutions, or a place when the institution is unknown). Every node carries geography
+(NUTS3 region, coordinates), institutional attributes (ETER) and regional and country context (Eurostat, World Bank, Hofstede).
+
+It extends the 2014–2023 Erasmus+ KA2 dataset ([Erasmus-mobility-2014-2023](https://github.com/yrv5wg/Erasmus-mobility-2014-2023),
+Figshare DOI [10.6084/m9.figshare.31718764](https://doi.org/10.6084/m9.figshare.31718764)) to KA1 and KA2 mobilities 2014–2023 plus the Erasmus LLP mobilities 2008–2013.
+
+## Authors (creators)
+
+| | |
+|---|---|
+| **Dénes Kiss** (corresponding author) | Faculty of Business and Economics, University of Pannonia, Veszprém, Hungary · kiss.denes@gtk.uni-pannon.hu |
+| **Zsolt Tibor Kosztyán** | Faculty of Business and Economics, University of Pannonia, Veszprém, Hungary · kosztyan.zsolt@gtk.uni-pannon.hu |
+
+A Data Descriptor for this dataset is in preparation. Citation: see [`CITATION.cff`](CITATION.cff) and the section *How to cite* below.
+
+## What is in the database
+
+The deliverable is four files, in Parquet format:
+
+| File | Content | Size |
 |---|---|---|
-| `notebooks/01_node_edge_DB.ipynb` | raw KA1/KA2 -> place keys -> GeoNames resolution -> endpoint resolution -> ETER matching -> node assignment -> `node_edge_db_v1` | `A_v1_database` |
-| `notebooks/02_node_edge_new_data.ipynb` | v1 -> parquet, World Bank/Hofstede/Eurostat/Nomis fills, ETER sign-off, v3.1-v3.9, consolidated release `node_edge_db_FINAL_parquet_only` | `B01` ... `B11` |
-| `notebooks/03_legacy_merged.ipynb` | 2008-2013 crosswalk, legacy edges, 180 new ETER nodes, release v2, four-file deliverable | `C01` ... `C07` |
+| `nodes_final_v2.parquet` | one row per node and year (2014–2023) | 45,910 rows × 83 columns (4,591 nodes × 10 years) |
+| `edges_full_final_v2.parquet` | one row per mobility record | 8,291,723 rows × 26 columns |
+| `data_dictionary_final_v2.parquet` | every column of both tables: type, meaning, source | |
+| `README_final_v2.txt` | release notes | |
 
-Why a replay and not a rewrite: the released numbers were produced by exactly this code. The stack executes the same cells (path-substituted, never edited on disk),
-chooses which cells matter (86 of 170 non-empty code cells; the rest are read-only diagnostics or superseded versions, `docs/CELL_INDEX.md`),
-proves statically that each stage is self-contained (`python run.py closure`), and adds what a notebook lacks: input checks, no-overwrite state tracking, logs, reconciliation gates.
+The edge table combines two sources:
 
-## Quick start
-```bash
-python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
-pytest -q && python run.py closure && python run.py compile            # no data needed
-python run.py --workspace /path/to/NEW_EMPTY_FOLDER inputs             # what is present / missing (docs/INPUTS.md)
-python run.py --workspace /path/to/NEW_EMPTY_FOLDER run --dry-run
-python run.py --workspace /path/to/NEW_EMPTY_FOLDER run                # everything;  --from B05_signoff_prep / --only C04_release_v2_data / --offline
-python run.py --workspace /path/to/NEW_EMPTY_FOLDER verify             # reconciliation gates
-python tools/compare_releases.py REFERENCE_RELEASE_DIR /path/to/NEW_EMPTY_FOLDER/node_edge_db_FINAL_v2_parquet_only
+| Source | Years | Rows |
+|---|---|---|
+| Erasmus+ KA1 and KA2 mobility data (European Commission) | 2014–2023 | 6,934,945 |
+| Erasmus LLP legacy mobilities (students and staff) | 2008–2013 | 1,356,778 |
+
+The release folder also holds a student-only view of the edges (6,699,733 rows). The node panel covers 2014–2023; legacy edges (2008–2013) connect to the same nodes.
+
+**Location confidence.** Each edge endpoint has a confidence tier, `A`, `B`, `B_ambig` or `C`, that states how securely the endpoint is placed:
+`A` is a located place or a unique institution match, `B` is located with a documented caveat (country-level fallback, a conflict between location estimates, a border reassignment),
+`B_ambig` is an ETER match with more than one candidate, and `C` is only known at country level or not located. The data dictionary lists all flag columns.
+
+**Nothing is dropped.** Excluded records are marked with flag columns. Where a value was corrected, the earlier value is kept in a `_v1`, `_pre_override`, `_pre_signoff` or `_pre_*` column.
+
+## Where the data come from
+
+| Layer | Source |
+|---|---|
+| Mobility records | Erasmus+ KA1 and KA2 mobility data (European Commission); Erasmus LLP student and staff mobility files 2008–2013 |
+| Institutions | ETER, the European Tertiary Education Register (export id 1761480185883) |
+| Place coordinates | GeoNames; NUTS 2021 regions (Eurostat GISCO, 1:1M) |
+| Regional context | Eurostat: population and GDP (NUTS3, NUTS2, country), crime (NUTS2); UK population via Nomis / ONS code lookup |
+| Country context | World Bank GDP; Hofstede 6 cultural dimensions (2015) |
+
+Contains data from GeoNames (https://www.geonames.org), licensed under CC BY 4.0.
+ArcGIS values are not used as data anywhere in this database.
+
+## Repository content
+
 ```
-Stage A is one long process (hours). The GeoNames dump is large (download once; archive it).
-
-## Read first
-`docs/KNOWN_GAPS.md` - two cells missing from the notebooks (one reconstructed, one still to be supplied), inputs created outside the notebooks, and the fact that no full run has been done yet.
-`docs/REPRODUCIBILITY.md` - what "reproducible" means at which level, and the acceptance procedure. `docs/STAGES.md` - every stage, its cells, inputs, outputs.
-
-## Rules the stack keeps
-Nothing dropped (flags only; old values in `*_v1`/`*_pre_*` columns). Nothing overwritten or deleted by the runner. Deliverables are parquet.
-Contains data from GeoNames (https://www.geonames.org), licensed under CC BY 4.0. ArcGIS values are not used as data anywhere in this database.
-
-## Layout
+Code Base/     all code to rebuild the database from the raw inputs (see Code Base/README.md)
+Source Files/  supporting source files
+CITATION.cff   citation metadata
+license        MIT licence for the code
 ```
-run.py  erasmus_repro/ (runner, cells, closure, gates, inputs, netguard, release_v2)  pipeline/ (stages.yaml, inputs.yaml)  notebooks/  docs/  tools/  tests/  missing_cells/
+
+The input files (raw downloads, the earlier release, the legacy files) and the released database are deposited on Figshare. The deposit DOI is added here when it is minted.
+
+## Rebuilding the database
+
+The build runs in three notebooks, in this order. Each starts with a **preflight cell** that checks every file it needs before anything runs.
+
+| Notebook | Builds |
+|---|---|
+| `01_build_v1_database.ipynb` | raw KA1/KA2 → place keys → GeoNames → endpoint resolution → ETER matching → nodes and edges v1 |
+| `02_build_v3_and_release_v1.ipynb` | World Bank and Hofstede supplements, ETER sign-off, node fills v3.1–v3.9, consolidated release v1 |
+| `03_legacy_2008_2013_and_release_v2.ipynb` | legacy crosswalk, legacy edges, 180 new ETER nodes, release v2, four-file deliverable |
+
+Instructions, input list and checks: [`Code Base/README.md`](Code%20Base/README.md).
+
+## How to cite
+
+Dataset and software (BibTeX; the Figshare DOI is added after deposit):
+
+```bibtex
+@dataset{kiss_kosztyan_erasmus_2008_2023,
+  author    = {Kiss, Dénes and Kosztyán, Zsolt Tibor},
+  title     = {Erasmus+ Mobility 2008--2023: Institution-Level Node and Edge Database},
+  year      = {2026},
+  publisher = {Figshare},
+  note      = {Code: https://github.com/yrv5wg/Erasmus-mobility-2008-2023}
+}
 ```
-Licence: inherits from the forked repository (code and data licences to be confirmed before publication).
+
+The earlier 2014–2023 KA2 dataset: Figshare, https://doi.org/10.6084/m9.figshare.31718764.
+
+## Licence
+
+Code: MIT (`license`). Data: CC BY 4.0, subject to the licences of the sources above (ETER, Eurostat, GeoNames CC BY 4.0, World Bank, Hofstede).
