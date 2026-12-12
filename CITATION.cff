@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use this database or code, please cite it as below."
+title: "Erasmus+ Mobility 2008–2023: Institution-Level Node and Edge Database"
+type: dataset
+authors:
+  - family-names: Kiss
+    given-names: Dénes
+    email: kiss.denes@gtk.uni-pannon.hu
+    affiliation: "Faculty of Business and Economics, University of Pannonia, Veszprém, Hungary"
+  - family-names: Kosztyán
+    given-names: Zsolt Tibor
+    email: kosztyan.zsolt@gtk.uni-pannon.hu
+    affiliation: "Faculty of Business and Economics, University of Pannonia, Veszprém, Hungary"
+repository-code: "https://github.com/yrv5wg/Erasmus-mobility-2008–2023"
+license: MIT
+keywords:
+  - Erasmus
+  - higher education mobility
+  - network
+  - NUTS3
+  - ETER
+  - Eurostat
+references:
+  - type: dataset
+    title: "Erasmus+ Mobility Data 2014–2023: Enhanced Dataset"
+    authors:
+      - family-names: Kiss
+        given-names: Dénes
+      - family-names: Kosztyán
+        given-names: Zsolt Tibor
+    doi: 10.6084/m9.figshare.31718764
+    year: 2026
