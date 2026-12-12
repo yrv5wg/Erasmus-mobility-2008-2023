@@ -1,0 +1,2 @@
+# copy to config.yaml (git-ignored) or pass --workspace on the command line / set ERASMUS_WORKSPACE
+workspace: ./workspace      # a NEW, empty folder; raw inputs are placed inside it (docs/INPUTS.md)

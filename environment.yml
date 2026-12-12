@@ -1,0 +1,20 @@
+name: erasmus-nodeedge
+channels: [conda-forge]
+dependencies:
+  - python=3.12
+  - pandas>=3.0
+  - pyarrow>=20
+  - numpy
+  - openpyxl
+  - xlrd
+  - python-calamine
+  - geopandas
+  - pyogrio
+  - shapely
+  - rapidfuzz
+  - scikit-learn
+  - requests
+  - certifi
+  - tqdm
+  - pyyaml
+  - pytest

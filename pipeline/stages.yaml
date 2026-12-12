@@ -1,0 +1,383 @@
+notebooks:
+  A: provenance/01_node_edge_DB.ipynb
+  B: provenance/02_node_edge_new_data.ipynb
+  C: provenance/03_legacy_merged.ipynb
+stages:
+- id: A_v1_database
+  title: 'Notebook 01: KA1+KA2 raw -> location keys -> GeoNames resolution -> endpoint resolution -> node assignment -> node_edge_db_v1 (CSV era). ONE process: the cells share live state.'
+  kind: cells
+  cells:
+  - A:13
+  - A:14
+  - A:18
+  - A:19
+  - A:23
+  - A:24
+  - A:25
+  - A:29
+  - A:30
+  - A:31
+  - A:32
+  - A:33
+  - A:34
+  - A:35
+  - A:36
+  - A:37
+  - A:38
+  - A:39
+  - A:40
+  - A:41
+  - A:42
+  - A:43
+  - A:44
+  - A:45
+  - A:46
+  - A:47
+  - A:48
+  - A:49
+  - A:51
+  - A:52
+  - A:53
+  - A:54
+  - A:55
+  - A:56
+  - A:57
+  - A:58
+  - A:59
+  - A:61
+  - A:62
+  - A:63
+  - A:67
+  - A:70
+  - A:71
+  - A:72
+  - A:73
+  - A:74
+  - A:75
+  - A:77
+  - A:78
+  - A:82
+  - A:86
+  - A:87
+  namespace: shared
+  requires:
+  - erasmus_MASTER.csv
+  - Erasmus-KA1-Mobility-Data-*.xlsx
+  - Erasmus-KA2-Mobility-Data.xlsx
+  - eter-export-selected-1761480185883.xlsx
+  - NUTS_RG_01M_2021_3035*
+  - eurostat_gdp_nuts3_raw.csv
+  - eurostat_gdp_nuts2_raw.csv
+  - eurostat_gdp_country_raw.csv
+  - eurostat_population_nuts3_raw.csv
+  - eurostat_crime_nuts2_raw.csv
+  - API_NY.GDP.MKTP.CD_DS2_en_excel_v2_130130.xls
+  - erasmus_NODES.csv
+  - erasmus_COUNTRY_PANEL.csv
+  - erasmus_COUNTRY_PANEL_v2.csv
+  - erasmus_eter_linkage.csv
+  produces:
+  - geo_work/endpoint_resolution_v2.pkl
+  - geo_work/node_assign_v4.pkl
+  - geo_work/nodes_build_v1.pkl
+  - node_edge_db_v1/edges_full_v1.csv
+  - node_edge_db_v1/nodes_v1.csv
+  - node_edge_db_v1/README_v1.txt
+  network:
+  - GeoNames allCountries.zip (cached in geo_work/geonames/)
+  tolerate:
+    A:32:
+    - c3a_test_results.pkl
+    A:33:
+    - c3a_test_results.pkl
+    A:35:
+    - c3a_test_results.pkl
+    A:36:
+    - c3a_test_results.pkl
+  notes: Evaluation-only comparison against the ArcGIS test sample (c3a_test_results.pkl) is skipped when that file is absent; ArcGIS values are never used as data.
+- id: B01_parquet_v1
+  title: CSV -> parquet copies of node_edge_db_v1
+  kind: cells
+  cells:
+  - B:0
+  namespace: fresh
+  requires:
+  - node_edge_db_v1/nodes_v1.csv
+  produces:
+  - node_edge_db_v1/parquet/nodes_v1.parquet
+  - node_edge_db_v1/parquet/edges_full_v1.parquet
+  - node_edge_db_v1/parquet/edges_student_v1.parquet
+- id: B02_world_bank
+  title: World Bank country-level supplement (API download, cached)
+  kind: cells
+  cells:
+  - B:3
+  namespace: fresh
+  produces:
+  - '**/wb_country_year_v1.parquet'
+  network:
+  - api.worldbank.org
+- id: B03_hofstede
+  title: Hofstede 2015 country staging table
+  kind: cells
+  cells:
+  - B:6
+  namespace: fresh
+  requires:
+  - 6-dimensions-for-website-2015-08-16.xls
+  produces:
+  - '**/hofstede_country_v2.parquet'
+- id: B04_nodes_v2
+  title: nodes_v2 draft + node_edge_db_v2 release (flagged fills)
+  kind: cells
+  cells:
+  - B:7
+  - B:9
+  namespace: fresh
+  produces:
+  - '**/nodes_build_v2.parquet'
+  - node_edge_db_v2/parquet/nodes_v2.parquet
+- id: B05_signoff_prep
+  title: ETER sign-off proposals, suggested decisions (ranks 1-600), successor map, consolidated suggestions
+  kind: cells
+  cells:
+  - B:11
+  - B:23
+  - B:24
+  - B:25
+  - B:26
+  - B:27
+  - B:34
+  - B:35
+  namespace: fresh
+  requires:
+  - eter-export-selected-1761480185883.xlsx
+  produces:
+  - geo_work/signoff_eter_proposals_v1.csv
+  - geo_work/signoff_eter_suggestions_all_v1.csv
+  - geo_work/successor_map_v1.csv
+  - geo_work/signoff_eter_suggestions_all_v2.csv
+  notes: Suggested decisions are hard-coded in cells B:23-B:27 (author review). The DECIDED workbook is a separate archived input (see B07).
+- id: B06_candidate_nodes
+  title: Candidate new ETER nodes (superset)
+  kind: cells
+  cells:
+  - B:41
+  namespace: fresh
+  produces:
+  - geo_work/nodes_new_candidates_v3.parquet
+- id: B07_apply_signoff
+  title: Apply sign-off decisions -> node_assign_v5.pkl (decision workbook is an ARCHIVED human input)
+  kind: cells
+  cells:
+  - B:46
+  namespace: fresh
+  requires:
+  - geo_work/signoff_workbook_v2.xlsx
+  produces:
+  - geo_work/node_assign_v5.pkl
+  patches:
+  - cell: B:46
+    old: WRITE = False; TAG = 'v5'
+    new: WRITE = True; TAG = 'v5'
+  notes: Original ran twice (WRITE=False report, then WRITE=True). The runner sets WRITE=True.
+- id: B08_build_v3
+  title: Build complete v3 database (nodes_v3 + edges_*_v3)
+  kind: cells
+  cells:
+  - B:47
+  namespace: fresh
+  produces:
+  - node_edge_db_v3/parquet/nodes_v3.parquet
+  - node_edge_db_v3/parquet/edges_full_v3.parquet
+  - node_edge_db_v3/parquet/edges_student_v3.parquet
+- id: B09_v3_1
+  title: v3.1 internal fills
+  kind: cells
+  cells:
+  - B:50
+  namespace: fresh
+  produces:
+  - node_edge_db_v3/parquet/nodes_v3_1.parquet
+- id: B09_v3_2
+  title: v3.2 Eurostat population (EE old codes, RS, NO islands)
+  kind: cells
+  cells:
+  - B:51
+  namespace: fresh
+  produces:
+  - node_edge_db_v3/parquet/nodes_v3_2.parquet
+  network:
+  - Eurostat API
+  - geerthofstede.com
+- id: B09_v3_3
+  title: v3.3 (UK population attempt; unchanged copy of v3.2)
+  kind: cells
+  cells:
+  - B:52
+  namespace: fresh
+  produces:
+  - node_edge_db_v3/parquet/nodes_v3_3.parquet
+  network:
+  - nomisweb.co.uk
+  - ONS Open Geography Portal (hosted on ArcGIS Online; administrative-code lookup, not geocoder output)
+- id: B09_v3_4
+  title: v3.4 UK population via Nomis/ONS
+  kind: cells
+  cells:
+  - B:54
+  namespace: fresh
+  produces:
+  - node_edge_db_v3/parquet/nodes_v3_4.parquet
+  network:
+  - nomisweb.co.uk
+  - ONS Open Geography Portal (hosted on ArcGIS Online; administrative-code lookup, not geocoder output)
+- id: B09_v3_5
+  title: v3.5 Population_Series_Flag
+  kind: cells
+  cells:
+  - B:55
+  namespace: fresh
+  produces:
+  - node_edge_db_v3/parquet/nodes_v3_5.parquet
+- id: B09_v3_6
+  title: v3.6 flag populated
+  kind: cells
+  cells:
+  - B:56
+  namespace: fresh
+  produces:
+  - node_edge_db_v3/parquet/nodes_v3_6.parquet
+- id: B09_v3_7
+  title: v3.7 flag corrected + release gate
+  kind: cells
+  cells:
+  - B:57
+  namespace: fresh
+  produces:
+  - node_edge_db_v3/parquet/nodes_v3_7.parquet
+- id: B09_v3_8
+  title: v3.8 Hofstede official+proxy merged
+  kind: cells
+  cells:
+  - B:59
+  namespace: fresh
+  produces:
+  - node_edge_db_v3/parquet/nodes_v3_8.parquet
+- id: B09_v3_9
+  title: v3.9 COUNTRY-node coordinates = GeoNames capital
+  kind: cells
+  cells:
+  - B:60
+  namespace: fresh
+  produces:
+  - node_edge_db_v3/parquet/nodes_v3_9.parquet
+  network:
+  - download.geonames.org (cities500, countryInfo)
+- id: B10_v3_10
+  title: nodes_v3_10.parquet (+ README_v3_10.txt, data_dictionary_v3_10.csv, country_coord_changes_v3_10.csv)
+  kind: missing
+  namespace: fresh
+  produces:
+  - node_edge_db_v3/parquet/nodes_v3_10.parquet
+  - node_edge_db_v3/README_v3_10.txt
+  - node_edge_db_v3/data_dictionary_v3_10.csv
+  - geo_work/external_v3_9/country_coord_changes_v3_10.csv
+  notes: The producing cell ("Cell 57") is not in the supplied notebook. See docs/KNOWN_GAPS.md. Place the cell as missing_cells/cell57_v3_10.py to enable this stage.
+- id: B11_final_release_v1
+  title: Consolidated parquet-only release node_edge_db_FINAL_parquet_only
+  kind: cells
+  cells:
+  - B:61
+  namespace: fresh
+  requires:
+  - node_edge_db_v3/parquet/nodes_v3_10.parquet
+  - node_edge_db_v3/parquet/edges_full_v3.parquet
+  - node_edge_db_v3/README_v3_10.txt
+  - node_edge_db_v3/data_dictionary_v3_10.csv
+  - geo_work/external_v3_9/country_coord_changes_v3_10.csv
+  - geo_work/external_v3_9/geonames_capitals_v3_9.csv
+  - geo_work/external_v3_2/hofstede_donors_v3_2.csv
+  produces:
+  - node_edge_db_FINAL_parquet_only/parquet/nodes_final.parquet
+  - node_edge_db_FINAL_parquet_only/parquet/edges_full_final.parquet
+  - node_edge_db_FINAL_parquet_only/parquet/edges_student_final.parquet
+  - node_edge_db_FINAL_parquet_only/data_dictionary_final.parquet
+  - node_edge_db_FINAL_parquet_only/MANIFEST_final.parquet
+  - node_edge_db_FINAL_parquet_only/README_final.txt
+  patches:
+  - cell: B:61
+    old: FIN = next(p for p in (ROOT / 'node_edge_db_FINAL', ROOT / 'node_edge_db_FINAL_parquet_only', ROOT / 'node_edge_db_FINAL_parquet_only_2') if not p.exists())
+    new: FIN = ROOT / 'node_edge_db_FINAL_parquet_only'
+  notes: 'Patched: the original picked the first folder name that did not exist yet, which depends on the author''s history (an obsolete CSV run already occupied node_edge_db_FINAL).'
+- id: C01_crosswalk
+  title: Legacy (LLP 2008-2013) Erasmus-code crosswalk v1 -> v2 -> v3
+  kind: cells
+  cells:
+  - C:7
+  - C:8
+  - C:9
+  namespace: shared
+  requires:
+  - student_merged.csv
+  - 5-teacher_merged.csv
+  - NUTS_RG_01M_2021_3035*
+  - node_edge_db_FINAL_parquet_only/parquet/nodes_final.parquet
+  produces:
+  - geo_work/legacy_v1/legacy_code_crosswalk_v3.parquet
+  notes: Three versions run in sequence (each reads the previous file); shared namespace as in the notebook.
+- id: C02_legacy_edges
+  title: Legacy edges (23-column schema) + student/staff attribute tables
+  kind: cells
+  cells:
+  - C:10
+  namespace: fresh
+  produces:
+  - geo_work/legacy_v1/edges_legacy_v1.parquet
+  - geo_work/legacy_v1/legacy_student_attributes_v1.parquet
+  - geo_work/legacy_v1/legacy_staff_attributes_v1.parquet
+- id: C03_new_eter_nodes
+  title: 180 new ETER nodes x 10 years (validated recipe)
+  kind: cells
+  cells:
+  - C:15
+  namespace: fresh
+  produces:
+  - geo_work/legacy_v1/nodes_new_eter_v2.parquet
+- id: C04_release_v2_data
+  title: Assemble release v2 data files (nodes, edges, student view, copies) [RECONSTRUCTED writer, see docs/KNOWN_GAPS.md]
+  kind: script
+  script: erasmus_repro.release_v2:build
+  namespace: fresh
+  produces:
+  - node_edge_db_FINAL_v2_parquet_only/parquet/nodes_final_v2.parquet
+  - node_edge_db_FINAL_v2_parquet_only/parquet/edges_full_final_v2.parquet
+  - node_edge_db_FINAL_v2_parquet_only/parquet/edges_student_final_v2.parquet
+- id: C05_gate_v2
+  title: From-disk reconciliation gate of release v2 (original Cell 17b + stack gate)
+  kind: cells
+  cells:
+  - C:16
+  namespace: fresh
+  notes: Read-only. Followed by `run.py verify`.
+- id: C06_docs_v2
+  title: data_dictionary_final_v2, README_final_v2, MANIFEST_final_v2
+  kind: cells
+  cells:
+  - C:18
+  namespace: fresh
+  produces:
+  - node_edge_db_FINAL_v2_parquet_only/data_dictionary_final_v2.parquet
+  - node_edge_db_FINAL_v2_parquet_only/README_final_v2.txt
+  - node_edge_db_FINAL_v2_parquet_only/MANIFEST_final_v2.parquet
+- id: C07_deliverables
+  title: Four-file deliverable folder (byte-identical copies, hash-verified)
+  kind: cells
+  cells:
+  - C:19
+  namespace: fresh
+  produces:
+  - ERASMUS_FINAL_v2_deliverables/nodes_final_v2.parquet
+  - ERASMUS_FINAL_v2_deliverables/edges_full_final_v2.parquet
+  - ERASMUS_FINAL_v2_deliverables/data_dictionary_final_v2.parquet
+  - ERASMUS_FINAL_v2_deliverables/README_final_v2.txt

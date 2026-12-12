@@ -1,0 +1,263 @@
+inputs:
+- id: KA1
+  path: Erasmus-KA1-Mobility-Data-*.xlsx
+  kind: raw_public
+  source: Erasmus+ KA1 mobility data workbooks, one per year 2014-2022 (European Commission / EU Open Data Portal "Erasmus+ mobility data")
+  needed_by:
+  - A_v1_database
+  required: true
+  note: file names as in the original workspace; 9 files
+  sha256: null
+- id: KA2
+  path: Erasmus-KA2-Mobility-Data.xlsx
+  kind: raw_public
+  source: Erasmus+ KA2 mobility data workbook, sheet "full" (same portal)
+  needed_by:
+  - A_v1_database
+  required: true
+  note: ''
+  sha256: null
+- id: ETER
+  path: eter-export-selected-1761480185883.xlsx
+  kind: raw_public
+  source: ETER (European Tertiary Education Register) custom export, sheet "full", 35 columns, REFYEAR 2011-2022. The selection of columns is documented in docs/INPUTS.md; the ETER data
+    licence applies.
+  needed_by:
+  - A_v1_database
+  - B05_signoff_prep
+  - C01_crosswalk
+  - C03_new_eter_nodes
+  required: true
+  note: export id 1761480185883; re-exporting later gives a newer ETER release -> not byte-identical
+  sha256: null
+- id: NUTS
+  path: NUTS_RG_01M_2021_3035*
+  kind: raw_public
+  source: Eurostat GISCO NUTS 2021 regions, 1:1M, EPSG:3035 shapefile (folder or .shp)
+  needed_by:
+  - A_v1_database
+  - C01_crosswalk
+  required: true
+  note: ''
+  sha256: null
+- id: EUROSTAT_POPULATION_NUTS3
+  path: eurostat_population_nuts3_raw.csv
+  kind: raw_public
+  source: 'Eurostat bulk/API download: NUTS3 population 2014-2025. Dataset codes are written in the file header.'
+  needed_by:
+  - A_v1_database
+  required: true
+  note: ''
+  sha256: null
+- id: EUROSTAT_GDP_NUTS3
+  path: eurostat_gdp_nuts3_raw.csv
+  kind: raw_public
+  source: 'Eurostat bulk/API download: NUTS3 GDP 2000-2024. Dataset codes are written in the file header.'
+  needed_by:
+  - A_v1_database
+  required: true
+  note: ''
+  sha256: null
+- id: EUROSTAT_GDP_NUTS2
+  path: eurostat_gdp_nuts2_raw.csv
+  kind: raw_public
+  source: 'Eurostat bulk/API download: NUTS2 GDP. Dataset codes are written in the file header.'
+  needed_by:
+  - A_v1_database
+  required: true
+  note: ''
+  sha256: null
+- id: EUROSTAT_GDP_COUNTRY
+  path: eurostat_gdp_country_raw.csv
+  kind: raw_public
+  source: 'Eurostat bulk/API download: country GDP. Dataset codes are written in the file header.'
+  needed_by:
+  - A_v1_database
+  required: true
+  note: ''
+  sha256: null
+- id: EUROSTAT_CRIME_NUTS2
+  path: eurostat_crime_nuts2_raw.csv
+  kind: raw_public
+  source: 'Eurostat bulk/API download: NUTS2 crime 2008-2023. Dataset codes are written in the file header.'
+  needed_by:
+  - A_v1_database
+  required: true
+  note: ''
+  sha256: null
+- id: WB_GDP
+  path: API_NY.GDP.MKTP.CD_DS2_en_excel_v2_130130.xls
+  kind: raw_public
+  source: World Bank WDI download, NY.GDP.MKTP.CD (Excel)
+  needed_by:
+  - A_v1_database
+  required: true
+  note: ''
+  sha256: null
+- id: HOFSTEDE
+  path: 6-dimensions-for-website-2015-08-16.xls
+  kind: raw_public
+  source: Hofstede Insights 6 dimensions, 2015-08-16 version (https://geerthofstede.com/)
+  needed_by:
+  - B03_hofstede
+  required: true
+  note: ''
+  sha256: null
+- id: MASTER
+  path: erasmus_MASTER.csv
+  kind: prior_release
+  source: Master file of the previous KA2 data descriptor (Scientific Data article; Figshare DOI 10.6084/m9.figshare.31718764 - confirm that this file is in that deposit)
+  needed_by:
+  - A_v1_database
+  required: true
+  note: v1 coordinates reused for already-resolved place strings
+  sha256: null
+- id: OLD_NODES
+  path: erasmus_NODES.csv
+  kind: prior_release
+  source: same previous release
+  needed_by:
+  - A_v1_database
+  required: true
+  note: regression comparison + attribute sources
+  sha256: null
+- id: OLD_CP
+  path: erasmus_COUNTRY_PANEL.csv
+  kind: prior_release
+  source: same previous release
+  needed_by:
+  - A_v1_database
+  required: true
+  note: ''
+  sha256: null
+- id: OLD_CP2
+  path: erasmus_COUNTRY_PANEL_v2.csv
+  kind: prior_release
+  source: same previous release
+  needed_by:
+  - A_v1_database
+  required: true
+  note: ''
+  sha256: null
+- id: OLD_LINK
+  path: erasmus_eter_linkage.csv
+  kind: prior_release
+  source: previous release ETER linkage (its ArcGIS-derived columns are NOT used)
+  needed_by:
+  - A_v1_database
+  required: true
+  note: ''
+  sha256: null
+- id: OLD_ETER_ROR_VALIDATION_COMPLETE
+  path: eter_ror_validation_COMPLETE.csv
+  kind: prior_release
+  source: previous release; only profiled (read-only peek), not used as data
+  needed_by:
+  - A_v1_database
+  required: false
+  note: ''
+  sha256: null
+- id: OLD_ERASMUS_WITH_NUTS3_AND_ETER_FINAL
+  path: erasmus_with_nuts3_and_eter_FINAL.csv
+  kind: prior_release
+  source: previous release; only profiled (read-only peek), not used as data
+  needed_by:
+  - A_v1_database
+  required: false
+  note: ''
+  sha256: null
+- id: OLD_ROR_DATA_COMPLETE
+  path: ror_data_complete.csv
+  kind: prior_release
+  source: previous release; only profiled (read-only peek), not used as data
+  needed_by:
+  - A_v1_database
+  required: false
+  note: ''
+  sha256: null
+- id: LEGACY_STUDENT
+  path: student_merged.csv
+  kind: legacy_input
+  source: Erasmus LLP 2008-2013 student mobility, yearly files merged into one ";"-delimited UTF-8 CSV (1,162,429 rows). The merge step is NOT in the three notebooks - see docs/KNOWN_GAPS.md
+  needed_by:
+  - C01_crosswalk
+  - C02_legacy_edges
+  - C04_release_v2_data
+  required: true
+  note: ''
+  sha256: null
+- id: LEGACY_STAFF
+  path: 5-teacher_merged.csv
+  kind: legacy_input
+  source: Erasmus LLP 2008-2013 teaching-staff mobility, merged (194,349 rows). Same gap as above.
+  needed_by:
+  - C01_crosswalk
+  - C02_legacy_edges
+  - C04_release_v2_data
+  required: true
+  note: ''
+  sha256: null
+- id: SIGNOFF
+  path: geo_work/signoff_workbook_v2.xlsx
+  kind: decision
+  source: The DECIDED sign-off workbook (sheets NonHEI_links, ETER proposals, Prefix_flags, Homonym_proposals, Successor_map). Human decisions; archive it with the repository/Zenodo
+    record.
+  needed_by:
+  - B07_apply_signoff
+  required: true
+  note: rebuilt prefilled by cells B:12 and B:37 but the decided version is the input
+  sha256: null
+- id: GN_ZIP
+  path: geo_work/geonames/allCountries.zip
+  kind: snapshot
+  source: GeoNames daily dump https://download.geonames.org/export/dump/allCountries.zip (CC BY 4.0). Downloaded by cell A:29 if absent. Archive the exact file used.
+  needed_by:
+  - A_v1_database
+  required: false
+  note: dump changes daily -> pin the snapshot
+  sha256: null
+- id: GN_C500
+  path: geo_work/external_v3_9/cities500.zip
+  kind: snapshot
+  source: GeoNames cities500.zip + countryInfo.txt, downloaded by cell B:60 if absent
+  needed_by:
+  - B09_v3_9
+  required: false
+  note: ''
+  sha256: null
+- id: EXT_V3_2
+  path: geo_work/external_v3_2/*
+  kind: snapshot
+  source: cached Eurostat population fetch (eurostat_pop_fetch_v3_2.csv) and Hofstede donor tables, created by cell B:51 if absent
+  needed_by:
+  - B09_v3_2
+  required: false
+  note: ''
+  sha256: null
+- id: EXT_V3_4
+  path: geo_work/external_v3_4/*
+  kind: snapshot
+  source: cached Nomis LAD population and ONS LAD->ITL3 lookup, created by cell B:54 if absent
+  needed_by:
+  - B09_v3_4
+  required: false
+  note: ''
+  sha256: null
+- id: WB_CACHE
+  path: geo_work/**/wb_*.json
+  kind: snapshot
+  source: World Bank API responses cached by cell B:3
+  needed_by:
+  - B02_world_bank
+  required: false
+  note: ''
+  sha256: null
+- id: ARC_EVAL
+  path: geo_work/c3a_test_results.pkl
+  kind: evaluation_only
+  source: OPTIONAL. ArcGIS test-sample results used only to print an evaluation comparison; absent -> those statements are skipped. Never used as data.
+  needed_by:
+  - A_v1_database
+  required: false
+  note: ''
+  sha256: null
