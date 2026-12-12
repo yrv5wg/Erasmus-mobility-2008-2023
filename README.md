@@ -6,8 +6,7 @@ An institution-level network database of Erasmus mobility in Europe, 2008–2023
 Every mobility is an **edge** between two **nodes** (higher-education institutions, or a place when the institution is unknown). Every node carries geography
 (NUTS3 region, coordinates), institutional attributes (ETER) and regional and country context (Eurostat, World Bank, Hofstede).
 
-It extends the 2014–2023 Erasmus+ KA2 dataset ([Erasmus-mobility-2014-2023](https://github.com/yrv5wg/Erasmus-mobility-2014-2023),
-Figshare DOI [10.6084/m9.figshare.31718764](https://doi.org/10.6084/m9.figshare.31718764)) to KA1 and KA2 mobilities 2014–2023 plus the Erasmus LLP mobilities 2008–2013.
+It combines Erasmus+ KA1 and KA2 mobilities 2014–2023 with the Erasmus LLP mobilities 2008–2013.
 
 ## Authors (creators)
 
@@ -71,7 +70,7 @@ ArcGIS values are not used as data anywhere in this database.
 | `requirements.txt`, `environment.yml`, `config.example.yaml` | Python environment (Python 3.12, pandas 3, pyarrow) and example configuration |
 | `CITATION.cff` | Citation metadata |
 
-The input files (raw downloads, the earlier release, the legacy files) and the released database are deposited on Figshare. The deposit DOI is added here when it is minted.
+The input files (raw downloads, the previous release files, the legacy files) and the released database are deposited on Figshare. The deposit DOI is added here when it is minted.
 
 ## Rebuilding the database
 
@@ -117,7 +116,7 @@ All inputs are provided with the release on Figshare. File names are as the note
 | `6-dimensions-for-website-2015-08-16.xls` | Hofstede Insights, 6 cultural dimensions (2015) | 2 |
 | `student_merged.csv`, `5-teacher_merged.csv` | Erasmus LLP 2008–2013 student and teaching-staff mobility, yearly files merged (`;`-delimited, UTF-8) | 3 |
 
-**Files from the earlier 2014–2023 release** (read by notebook 1): `erasmus_MASTER.csv`, `erasmus_NODES.csv`, `erasmus_COUNTRY_PANEL.csv`, `erasmus_COUNTRY_PANEL_v2.csv`, `erasmus_eter_linkage.csv`.
+**Files from the previous release** (read by notebook 1): `erasmus_MASTER.csv`, `erasmus_NODES.csv`, `erasmus_COUNTRY_PANEL.csv`, `erasmus_COUNTRY_PANEL_v2.csv`, `erasmus_eter_linkage.csv`.
 `eter_ror_validation_COMPLETE.csv`, `erasmus_with_nuts3_and_eter_FINAL.csv` and `ror_data_complete.csv` are optional: notebook 1 only profiles them and does not use them as data.
 
 **Decisions and archived files**
@@ -128,4 +127,27 @@ All inputs are provided with the release on Figshare. File names are as the note
 | `node_edge_db_v3/parquet/nodes_v3_10.parquet`, `node_edge_db_v3/README_v3_10.txt`, `node_edge_db_v3/data_dictionary_v3_10.csv`, `geo_work/external_v3_9/country_coord_changes_v3_10.csv` | The v3.10 node files, read by the consolidation step of notebook 2 | 2 |
 | `node_edge_db_FINAL_v2_parquet_only/parquet/nodes_final_v2.parquet`, `edges_full_final_v2.parquet`, `edges_student_final_v2.parquet` | The release v2 data files, read by the gates, the documentation and the deliverable steps of notebook 3 | 3 |
 
-**Optional caches** (downloaded by the notebooks if absent): `geo_work/geonames/allCountries.zip`, `geo_work/external_v3_9/cities500.zip`, `geo_work/external_v3_2/*`,
+**Optional caches** (downloaded by the notebooks if absent): `geo_work/geonames/allCountries.zip`, `geo_work/external_v3_9/cities500.zip`, `geo_work/external_v3_2/*`, `geo_work/external_v3_4/*`, `geo_work/**/wb_*.json`.
+Providing them with the inputs makes a rerun independent of the live download sites. `geo_work/c3a_test_results.pkl` is the optional comparison sample mentioned below.
+
+Notebooks 2 and 3 also read the outputs of the notebook before them; their preflight cells list these.
+
+An optional test sample from an ArcGIS geocoder (`c3a_test_results.pkl`) is used only for a comparison printout in notebook 1; if the file is absent, that printout is skipped and no data are affected.
+
+## How to cite
+
+Dataset and software (BibTeX; the Figshare DOI is added after deposit):
+
+```bibtex
+@dataset{kiss_kosztyan_erasmus_2008_2023,
+  author    = {Kiss, Dénes and Kosztyán, Zsolt Tibor},
+  title     = {Erasmus+ Mobility 2008–2023: Institution-Level Node and Edge Database},
+  year      = {2026},
+  publisher = {Figshare},
+  note      = {Code: https://github.com/yrv5wg/Erasmus-mobility-2008-2023}
+}
+```
+
+## Licence
+
+Code: MIT. Data: CC BY 4.0, subject to the licences of the sources above (ETER, Eurostat, GeoNames CC BY 4.0, World Bank, Hofstede).
